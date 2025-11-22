@@ -1,0 +1,11 @@
+# Python build artifacts
+*.egg-info/
+build/
+dist/
+.venv
+.env
+.env.*
+!.env.example
+*.pyc
+__pycache__
+KMS

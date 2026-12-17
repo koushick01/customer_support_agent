@@ -1,4 +1,4 @@
-const BACKEND_URL = "http://localhost:8000";
+const BACKEND_URL = process.env.BACKEND_URL ?? "http://localhost:8000";
 export const POST = async (request: Request) => {
   const body = await request.json();
   const response = await fetch(BACKEND_URL + "/api/v1/token", {

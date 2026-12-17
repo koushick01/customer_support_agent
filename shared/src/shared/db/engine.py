@@ -3,7 +3,7 @@ from sqlalchemy.orm import sessionmaker
 
 from shared.core.settings import settings
 
-async_engine = create_async_engine(settings.database_url, echo=True)
+async_engine = create_async_engine(settings.database_url, echo=settings.db_echo, pool_pre_ping=True)
 
 AsyncSessionLocal = sessionmaker(
     async_engine, class_=AsyncSession, expire_on_commit=False

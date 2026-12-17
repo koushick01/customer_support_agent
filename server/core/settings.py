@@ -13,6 +13,8 @@ class Settings(BaseSettings):
     api_key: str = Field(alias="LIVEKIT_API_KEY")
     api_secret: str = Field(alias="LIVEKIT_API_SECRET")
     server_url: str = Field(alias="LIVEKIT_URL")
+    # Comma-separated list of allowed browser origins, e.g. https://app.example.com
+    cors_origins: str = Field(default="", alias="CORS_ORIGINS")
 
 
 settings = Settings()

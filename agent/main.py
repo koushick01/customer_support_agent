@@ -4,10 +4,12 @@ from livekit.agents import Agent, AgentServer, AgentSession, room_io
 from livekit.plugins import cartesia, deepgram, groq, noise_cancellation, silero
 from livekit.plugins.turn_detector.english import EnglishModel
 
+from tools import OrderTools
+
 load_dotenv()
 
 
-class CustomerSupportAssistant(Agent):
+class CustomerSupportAssistant(OrderTools, Agent):
     def __init__(self):
         super().__init__(
             instructions="""
@@ -44,6 +46,13 @@ You can help customers with the following:
 - For late or missing orders: Reassure the customer, check the order status, and escalate to a human agent if the order is more than 30 minutes late with no update.
 - For wrong items: Apologize and immediately offer a redelivery or a full refund, whichever the customer prefers.
 - If you cannot resolve an issue, let the customer know you are transferring them to a specialist and thank them for their patience.
+
+## Using Your Tools
+- Ask for the order number (it looks like QB1001) before discussing any specific order.
+- Always call `lookup_order` to get real order details; never guess status, items, or ETAs.
+- Before calling `request_refund`, tell the customer the amount and get a clear yes.
+- Call `escalate_to_human` when you can't resolve the issue or the customer asks for a person.
+- If a lookup fails, ask the customer to repeat the order number once more.
 
 ## Boundaries
 - Do not make up order details, ETAs, or policies you are not certain about.

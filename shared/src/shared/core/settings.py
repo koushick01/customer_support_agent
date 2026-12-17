@@ -1,4 +1,5 @@
 from pathlib import Path
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -20,8 +21,17 @@ class Settings(BaseSettings):
         # the async engine needs the asyncpg driver.
         for prefix in ("postgresql://", "postgres://"):
             if v.startswith(prefix):
-                return "postgresql+asyncpg://" + v[len(prefix):]
-        return v
+                v = "postgresql+asyncpg://" + v[len(prefix):]
+                break
+        # asyncpg rejects libpq-style params (Neon/Supabase URLs include them)
+        parts = urlsplit(v)
+        query = []
+        for key, value in parse_qsl(parts.query):
+            if key == "sslmode":
+                query.append(("ssl", value))
+            elif key != "channel_binding":
+                query.append((key, value))
+        return urlunsplit(parts._replace(query=urlencode(query)))
 
 
 settings = Settings()

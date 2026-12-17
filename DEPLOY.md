@@ -52,21 +52,20 @@ Keep a text file open and paste each value in as you go. You'll need all of them
 2. On the project dashboard, click **Connect** and copy the connection string. It looks like:
    `postgresql://user:pass@ep-xxx.region.aws.neon.tech/neondb?sslmode=require&channel_binding=require`
    Use it as-is: the app converts it for the async driver.
-3. Create the tables and load the demo orders from your own computer. This needs [uv](https://docs.astral.sh/uv/).
-   Run these commands from the repo root.
+3. Copy the **direct** (unpooled) connection string too: in the **Connect** dialog, turn off **Connection pooling**. It's the same URL without `-pooler` in the host name.
 
-   Install the dependencies:
-   ```bash
-   uv sync
-   ```
-   Create the tables:
-   ```bash
-   cd shared/src/shared && DATABASE_URL='<your Neon URL>' uv run alembic upgrade head
-   ```
-   Load the demo orders (QB1001–QB1005):
-   ```bash
-   DATABASE_URL='<your Neon URL>' uv run python -m shared.db.seed
-   ```
+You don't need to create the tables yourself. The agent does it every time it starts on Railway: it runs the migrations, then loads the demo orders QB1001–QB1005 if they aren't there yet. Both steps are safe to repeat.
+
+To do it by hand from your computer instead (needs [uv](https://docs.astral.sh/uv/)), run these from the repo root:
+```bash
+uv sync
+```
+```bash
+cd shared/src/shared && DATABASE_URL='<direct Neon URL>' uv run alembic upgrade head
+```
+```bash
+DATABASE_URL='<direct Neon URL>' uv run python -m shared.db.seed
+```
 
 ---
 
@@ -100,8 +99,10 @@ Railway needs a card on file. Both services build from this GitHub repo with the
    DEEPGRAM_API_KEY=...
    GROQ_API_KEY=...
    CARTESIA_API_KEY=...
-   DATABASE_URL=<your Neon URL>
+   DATABASE_URL=<pooled Neon URL>
+   DATABASE_URL_UNPOOLED=<direct Neon URL>
    ```
+   The agent uses the direct URL for migrations and the pooled one for calls. To stop it loading demo orders, for example once you have real data, add `SEED_DEMO_DATA=false`.
 8. Don't generate a domain. The agent connects out to LiveKit and needs no public URL.
 9. The agent loads speech models, so give it at least **2 GB of memory** under **Settings → Resources** if your plan allows it.
 10. Check the **Deploy Logs**. You should see the worker register with LiveKit. In the LiveKit Cloud dashboard, **Agents** should list `customer-support-assistant`.
@@ -139,7 +140,8 @@ Railway needs a card on file. Both services build from this GitHub repo with the
 |---|---|
 | The call connects but nobody answers | The agent service is down or registered to another LiveKit project. Check that its `LIVEKIT_*` values match the server's, and check the agent's logs. |
 | "Failed to generate token" or 500 on call | `BACKEND_URL` on Vercel is wrong, or the server's LiveKit variables are missing. |
-| The agent answers but says it can't find orders | `DATABASE_URL` on the agent is wrong, or the seed step was skipped. |
+| The agent answers but says it can't find orders | `DATABASE_URL` on the agent is wrong, or `SEED_DEMO_DATA` is `false`. Check the start of the agent's logs for migration or seed errors. |
+| The agent keeps restarting right after deploy | The migration failed. Check `DATABASE_URL_UNPOOLED` and the first lines of the logs. |
 | The agent crashes or restarts | Out of memory. Raise it to 2 GB or more. |
 | The agent speaks but can't hear you | Microphone permission was denied in the browser. |
 

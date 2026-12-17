@@ -10,4 +10,4 @@ ENV PATH="/app/.venv/bin:$PATH"
 WORKDIR /app/agent
 # Pre-download silero / turn-detector / noise-cancellation model files
 RUN python main.py download-files
-CMD ["python", "main.py", "start"]
+CMD ["./start.sh", "start"]

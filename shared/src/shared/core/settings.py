@@ -9,7 +9,7 @@ ROOT_DIR = Path(__file__).parent.parent.parent.parent.parent
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
-        case_sensitive=True, env_file=ROOT_DIR / ".env", extra="ignore"
+        case_sensitive=True, env_file=(ROOT_DIR / ".env", ROOT_DIR / ".env.local"), extra="ignore"
     )
     database_url: str = Field(alias="DATABASE_URL")
     db_echo: bool = Field(default=False, alias="DB_ECHO")

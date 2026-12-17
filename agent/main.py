@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from dotenv import load_dotenv
 from livekit import agents
 from livekit.agents import Agent, AgentServer, AgentSession, room_io
@@ -6,7 +8,10 @@ from livekit.plugins.turn_detector.english import EnglishModel
 
 from tools import OrderTools
 
-load_dotenv()
+ROOT_DIR = Path(__file__).resolve().parent.parent
+# .env.local (written by `neon init`) overrides .env
+load_dotenv(ROOT_DIR / ".env.local")
+load_dotenv(ROOT_DIR / ".env")
 
 
 class CustomerSupportAssistant(OrderTools, Agent):

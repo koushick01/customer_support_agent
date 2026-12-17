@@ -9,5 +9,6 @@ RUN uv sync --frozen --no-dev --package agent
 ENV PATH="/app/.venv/bin:$PATH"
 WORKDIR /app/agent
 # Pre-download silero / turn-detector / noise-cancellation model files
-RUN python main.py download-files
+# Placeholder only so imports succeed at build time; nothing connects to it
+RUN DATABASE_URL=postgresql://build:build@localhost:5432/build python main.py download-files
 CMD ["./start.sh", "start"]

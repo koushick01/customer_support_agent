@@ -87,7 +87,9 @@ async def my_agent(context: agents.JobContext):
         llm=groq.LLM(model="openai/gpt-oss-120b"),
         tts=cartesia.TTS(model="sonic-3"),
         vad=silero.VAD.load(),
-        turn_detection=EnglishModel(),
+        # TURN_DETECTION=vad skips the turn-detector model (saves memory on small
+        # containers; end-of-speech is then judged from silence alone).
+        turn_detection=EnglishModel() if os.getenv("TURN_DETECTION", "model") == "model" else "vad",
     )
 
     @session.on("conversation_item_added")

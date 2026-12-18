@@ -1,8 +1,9 @@
+import os
 from pathlib import Path
 
 from dotenv import load_dotenv
 from livekit import agents
-from livekit.agents import Agent, AgentServer, AgentSession, room_io
+from livekit.agents import Agent, AgentServer, AgentSession, JobExecutorType, room_io
 from livekit.plugins import cartesia, deepgram, groq, noise_cancellation, silero
 from livekit.plugins.turn_detector.english import EnglishModel
 
@@ -68,7 +69,14 @@ You can help customers with the following:
         )
 
 
-server = AgentServer()
+# Memory tuning. Defaults fit a 1 GB container: calls run as threads inside the
+# worker instead of separate pre-spawned processes. With more memory, set
+# AGENT_JOB_EXECUTOR=process and AGENT_IDLE_PROCESSES=1 (or more) for faster
+# call pickup and per-call isolation.
+server = AgentServer(
+    job_executor_type=JobExecutorType(os.getenv("AGENT_JOB_EXECUTOR", "thread")),
+    num_idle_processes=int(os.getenv("AGENT_IDLE_PROCESSES", "0")),
+)
 
 
 @server.rtc_session(agent_name="customer-support-assistant")

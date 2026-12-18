@@ -2,7 +2,6 @@
 
 A real-time voice agent that handles customer support calls for QuickBite, a food delivery service. You talk to it in the browser, and it can look up orders, issue refunds and escalate complaints from a Postgres database.
 
-**Live demo:** https://customer-support-agent-coral-six.vercel.app
 
 ## Stack
 

@@ -5,7 +5,6 @@ from dotenv import load_dotenv
 from livekit import agents
 from livekit.agents import Agent, AgentServer, AgentSession, JobExecutorType, room_io
 from livekit.plugins import cartesia, deepgram, groq, noise_cancellation, silero
-from livekit.plugins.turn_detector.english import EnglishModel
 
 from tools import OrderTools
 
@@ -13,6 +12,11 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 # .env.local (written by `neon init`) overrides .env
 load_dotenv(ROOT_DIR / ".env.local")
 load_dotenv(ROOT_DIR / ".env")
+
+USE_TURN_MODEL = os.getenv("TURN_DETECTION", "model") == "model"
+if USE_TURN_MODEL:
+    # Importing this plugin starts its model process, so only import when used
+    from livekit.plugins.turn_detector.english import EnglishModel
 
 
 class CustomerSupportAssistant(OrderTools, Agent):
@@ -89,7 +93,7 @@ async def my_agent(context: agents.JobContext):
         vad=silero.VAD.load(),
         # TURN_DETECTION=vad skips the turn-detector model (saves memory on small
         # containers; end-of-speech is then judged from silence alone).
-        turn_detection=EnglishModel() if os.getenv("TURN_DETECTION", "model") == "model" else "vad",
+        turn_detection=EnglishModel() if USE_TURN_MODEL else "vad",
     )
 
     @session.on("conversation_item_added")

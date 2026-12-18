@@ -3,7 +3,7 @@ name = "agent"
 version = "0.1.0"
 description = "A customer support voice agent"
 authors = [
-    { name = "Lokeswaran Aruljothy", email = "11lokeswaran@gmail.com" }
+    { name = "Koushick Padmanabhan", email = "koushicks01@gmail.com" }
 ]
 requires-python = ">=3.12"
 dependencies = [
